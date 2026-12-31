@@ -18,6 +18,7 @@ endif()
 if(NOT SDL2_FOUND)
   find_path(SDL2_INCLUDE_DIR SDL.h PATH_SUFFIXES SDL2)
   find_library(SDL2_LIBRARY NAMES SDL2 SDL2-static)
+  find_library(SDL2_LIBRARY_MAIN NAMES SDL2main)
 endif()
 
 set(NANOVG_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/nanovg)
@@ -48,15 +49,21 @@ if(APPLE)
 endif()
 
 if(WIN32)
+  target_compile_definitions(GunRoute PRIVATE UNICODE _UNICODE)
   enable_language(RC)
   target_sources(GunRoute PRIVATE src/resources.rc)
-  target_link_libraries(GunRoute PRIVATE
-    ${SDL2_LIBRARIES} ${SDL2_LIBRARY_MAIN} ${SDL2_LIBRARY}
-    opengl32 ws2_32 winhttp wininet shell32 shlwapi advapi32 iphlpapi ole32 user32
-  )
   if(MINGW)
-    target_link_options(GunRoute PRIVATE -mwindows -municode -static-libgcc -static-libstdc++)
-    target_link_libraries(GunRoute PRIVATE "-Wl,--whole-archive" SDL2main "-Wl,--no-whole-archive")
+    target_link_options(GunRoute PRIVATE -mwindows -static-libgcc -static-libstdc++)
+    target_link_libraries(GunRoute PRIVATE
+      "-Wl,--whole-archive" ${SDL2_LIBRARY_MAIN} "-Wl,--no-whole-archive"
+      ${SDL2_LIBRARY}
+      opengl32 ws2_32 winhttp wininet shell32 shlwapi advapi32 iphlpapi ole32 user32
+    )
+  else()
+    target_link_libraries(GunRoute PRIVATE
+      ${SDL2_LIBRARIES} ${SDL2_LIBRARY}
+      opengl32 ws2_32 winhttp wininet shell32 shlwapi advapi32 iphlpapi ole32 user32
+    )
   endif()
 elseif(APPLE)
   find_package(CURL REQUIRED)
