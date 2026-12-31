@@ -1,12 +1,21 @@
 name: build
 
+
+
+
 on:
   push:
   pull_request:
   workflow_dispatch:
 
+
+
+
 env:
   TOR_VERSION: "16.0.4"
+
+
+
 
 jobs:
   build:
@@ -21,15 +30,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+
+
+
       - name: Install deps (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++ libsdl2-dev libcurl4-openssl-dev libgl1-mesa-dev libglu1-mesa-dev
 
+
+
+
       - name: Install deps (macOS)
         if: runner.os == 'macOS'
         run: brew install cmake sdl2 curl
+
+
+
 
       - name: Install deps (Windows)
         if: runner.os == 'Windows'
@@ -37,25 +55,40 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-SDL2 mingw-w64-x86_64-nsis
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja mingw-w64-x86_64-SDL2
+
+
+
 
       - name: Configure (Linux/macOS)
         if: runner.os != 'Windows'
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
+
+
+
       - name: Build (Linux/macOS)
         if: runner.os != 'Windows'
         run: cmake --build build -j 2
+
+
+
 
       - name: Configure (Windows)
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
 
+
+
+
       - name: Build (Windows)
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: cmake --build build
+
+
+
 
       - name: Stage Tor (Linux/macOS)
         if: runner.os != 'Windows'
@@ -70,41 +103,3 @@ jobs:
           cp build/tor/tor build/tor/tor.bin && mv build/tor/tor.bin build/tor/tor && chmod +x build/tor/tor
           cp build/tor/data/geoip build/data/geoip 2>/dev/null || true
           cp build/tor/data/geoip6 build/data/geoip6 2>/dev/null || true
-        continue-on-error: true
-
-      - name: Stage Tor (Windows)
-        if: runner.os == 'Windows'
-        shell: msys2 {0}
-        run: |
-          mkdir -p build/tor build/data
-          curl -fsSL "https://dist.torproject.org/torbrowser/${TOR_VERSION}/tor-expert-bundle-windows-x86_64-${TOR_VERSION}.tar.gz" -o tor-expert.tar.gz || true
-          tar -xzf tor-expert.tar.gz -C build/tor --strip-components=1 tor/tor.exe 2>/dev/null || true
-          cp build/tor/data/geoip build/data/geoip 2>/dev/null || true
-          cp build/tor/data/geoip6 build/data/geoip6 2>/dev/null || true
-        continue-on-error: true
-
-      - name: Package (Windows)
-        if: runner.os == 'Windows'
-        shell: msys2 {0}
-        run: |
-          mkdir -p dist
-          cp build/GunRoute.exe dist/
-          cp /mingw64/bin/SDL2.dll dist/ || true
-          7z a GunRoute-windows.zip dist >/dev/null
-        continue-on-error: true
-
-      - name: Package (Linux/macOS)
-        if: runner.os != 'Windows'
-        run: |
-          cp -r build/GunRoute build/tor build/data build/fonts . 2>/dev/null || true
-          tar -czf GunRoute-${{ runner.os }}.tar.gz GunRoute tor data fonts
-        continue-on-error: true
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: GunRoute-${{ matrix.os }}
-          path: |
-            GunRoute-*.zip
-            GunRoute-*.tar.gz
-          if-no-files-found: warn
-
