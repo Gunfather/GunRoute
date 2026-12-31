@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>GunRoute - mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1120px; height: 720px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    color: #f6f1f7;
+    background:
+      radial-gradient(900px 560px at 18% -5%, rgba(126, 78, 112, 0.55) 0%, rgba(126, 78, 112, 0) 60%),
+      radial-gradient(700px 500px at 92% 105%, rgba(72, 46, 112, 0.5) 0%, rgba(72, 46, 112, 0) 60%),
+      linear-gradient(160deg, #33202f 0%, #251724 45%, #17101b 100%);
+  }
+  .app { width: 1120px; height: 720px; display: flex; flex-direction: column; position: relative; }
+
+  /* ---------- title bar ---------- */
+  .titlebar { height: 40px; display: flex; align-items: center; padding-left: 12px; flex: 0 0 40px; position: relative; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; letter-spacing: 0.6px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(145deg, #8375ff, #5a48ef); display: grid; place-items: center; box-shadow: 0 3px 10px rgba(90,72,239,.45); }
+  .winctl { margin-left: auto; display: flex; height: 40px; }
+  .winctl span { width: 46px; display: grid; place-items: center; color: #b9aebf; font-size: 12px; }
+  .winctl span.close { color: #f0e9f3; }
+  .winctl svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.4; fill: none; }
+
+  .body { flex: 1; display: flex; min-height: 0; }
+
+  /* ---------- sidebar ---------- */
+  .sidebar { width: 252px; flex: 0 0 252px; background: linear-gradient(180deg, rgba(22,15,25,.62), rgba(15,10,18,.85)); border-right: 1px solid rgba(255,255,255,.055); display: flex; flex-direction: column; padding: 12px 12px 12px; }
+  .search { height: 36px; border-radius: 9px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.05); display: flex; align-items: center; gap: 8px; padding: 0 10px; color: #9e93a6; font-size: 12.5px; }
+  .search kbd { margin-left: auto; font-family: inherit; font-size: 10px; color: #8b8093; background: rgba(255,255,255,.06); border-radius: 5px; padding: 2px 6px; }
+  .sec { margin: 16px 4px 7px; font-size: 10.5px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; color: #9b8fa3; display: flex; align-items: center; gap: 6px; }
+  .cards { display: flex; flex-direction: column; gap: 6px; }
+  .card { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 11px; background: rgba(255,255,255,.032); border: 1px solid rgba(255,255,255,.045); }
+  .card.sel { background: linear-gradient(135deg, rgba(109,94,252,.24), rgba(109,94,252,.10)); border-color: rgba(150,136,255,.62); box-shadow: 0 6px 18px rgba(48, 34, 110, 0.35); }
+  .card .tile { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: 0 0 32px; }
+  .card .t { font-size: 13px; font-weight: 600; line-height: 1.15; }
+  .card .s { font-size: 10.8px; color: #a99eb1; margin-top: 2px; }
+  .tile.purple { background: rgba(109,94,252,.28); color: #b7adff; }
+  .tile.green { background: rgba(61,220,151,.18); color: #6ff0bb; }
+  .tile.amber { background: rgba(255,176,74,.16); color: #ffc97d; }
+
+  .chain { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+  .step { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 8px; position: relative; }
+  .step .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 8px rgba(61,220,151,.7); flex: 0 0 9px; position: relative; }
+  .step:not(:last-child) .dot::after { content: ""; position: absolute; left: 4px; top: 13px; width: 1px; height: 22px; background: rgba(61,220,151,.35); }
+  .step .nm { font-size: 12.5px; font-weight: 600; }
+  .step .hint { margin-left: auto; font-size: 10.5px; color: #9a8fa2; }
+  .side-note { margin-top: 12px; padding: 9px 10px; border-radius: 10px; background: rgba(255,176,74,.07); border: 1px solid rgba(255,176,74,.14); font-size: 10.6px; line-height: 1.45; color: #cdbfae; }
+  .side-bottom { margin-top: auto; padding: 10px 8px 2px; }
+  .pool { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: #a99eb1; }
+  .pool b { color: #f6f1f7; font-size: 13px; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); margin-top: 7px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 64%; border-radius: 2px; background: linear-gradient(90deg, #6d5efc, #3ddc97); }
+
+  /* ---------- center ---------- */
+  .center { flex: 1; position: relative; min-width: 0; overflow: hidden; }
+  .map { position: absolute; left: 6px; top: 132px; width: 760px; height: 380px; opacity: .9; }
+  .map svg { width: 100%; height: 100%; display: block; }
+  .map svg path { fill: #44354c; }
+  .pin { position: absolute; left: 47.8%; top: 27.6%; width: 0; height: 0; z-index: 2; }
+  .pin .halo { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle, rgba(255,92,122,.28) 0%, rgba(255,92,122,.10) 45%, rgba(255,92,122,0) 72%); }
+  .pin .ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,92,122,.42); }
+  .pin .ring.r2 { left: -15px; top: -15px; width: 30px; height: 30px; border-color: rgba(255,92,122,.6); background: rgba(255,92,122,.14); }
+  .pin .dot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #ff5c7a, 0 0 18px 6px rgba(255,92,122,.65); }
+
+  .content { position: relative; z-index: 3; padding: 26px 26px 0 30px; }
+  .head { display: flex; align-items: center; gap: 15px; }
+  .bolt { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(150deg, #44e6a6, #22b87c); display: grid; place-items: center; box-shadow: 0 10px 26px rgba(34,184,124,.32); flex: 0 0 52px; }
+  .bolt svg { width: 24px; height: 24px; fill: #0d2a1e; }
+  h1 { font-size: 27px; font-weight: 650; letter-spacing: -0.2px; line-height: 1.1; }
+  .realip { position: absolute; right: 22px; top: 27px; text-align: right; }
+  .realip .k { font-size: 9.5px; letter-spacing: .9px; text-transform: uppercase; color: #928799; font-weight: 600; }
+  .realip .v { margin-top: 4px; font-size: 13.5px; font-weight: 600; color: #f4eef6; letter-spacing: .2px; }
+  .sub { margin-top: 5px; display: flex; align-items: center; gap: 7px; font-size: 12.3px; color: #b5aabc; }
+  .chip { width: 20px; height: 20px; border-radius: 50%; font-size: 8.5px; font-weight: 700; display: grid; place-items: center; color: #fff; border: 1.5px solid rgba(255,255,255,.22); margin-left: -5px; }
+  .chip:first-of-type { margin-left: 4px; }
+  .chip.de { background: linear-gradient(135deg, #2b2b2b 0 33%, #d33 33% 66%, #f2c230 66%); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+  .chip.nl { background: linear-gradient(180deg, #c8333a 0 33%, #f4f4f4 33% 66%, #2a4f9b 66%); color: #1d2c52; text-shadow: none; }
+  .chip.fr { background: linear-gradient(90deg, #2a4f9b 0 33%, #f4f4f4 33% 66%, #c8333a 66%); color: #263a6b; text-shadow: none; }
+  .chip.more { background: rgba(255,255,255,.09); color: #c9bfd0; border-color: rgba(255,255,255,.12); font-weight: 600; }
+  .actions { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
+  .btn { height: 44px; border-radius: 10px; padding: 0 22px; display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
+  .btn.primary { width: 250px; justify-content: center; background: linear-gradient(180deg, #7a6bff, #6353f4); box-shadow: 0 10px 28px rgba(99,83,244,.42), inset 0 1px 0 rgba(255,255,255,.22); color: #fff; }
+  .btn.primary svg { width: 17px; height: 17px; stroke: #fff; stroke-width: 2; fill: none; }
+  .btn.ghost { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.10); color: #e9e1ee; font-weight: 550; padding: 0 18px; }
+  .btn.ghost svg { width: 15px; height: 15px; stroke: #e9e1ee; stroke-width: 2; fill: none; }
+  .sess { margin-top: 11px; font-size: 11.5px; color: #a99eb1; display: flex; align-items: center; gap: 7px; }
+  .sess i { width: 6px; height: 6px; border-radius: 50%; background: #3ddc97; display: inline-block; box-shadow: 0 0 7px rgba(61,220,151,.8); }
+
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; height: 68px; background: rgba(14,9,17,.62); border-top: 1px solid rgba(255,255,255,.06); display: flex; align-items: center; padding: 0 22px 0 26px; gap: 22px; backdrop-filter: blur(6px); }
+  .fstatus { display: flex; flex-direction: column; gap: 4px; min-width: 170px; }
+  .fstatus .on { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: #eafff5; }
+  .fstatus .on i { width: 9px; height: 9px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 10px rgba(61,220,151,.85); }
+  .fstatus .chain-txt { font-size: 10.8px; color: #a297aa; letter-spacing: .1px; }
+  .finfo { margin-left: auto; display: flex; align-items: center; }
+  .fcell { padding: 0 17px; border-left: 1px solid rgba(255,255,255,.07); }
+  .fcell .k { font-size: 9.5px; letter-spacing: .9px; text-transform: uppercase; color: #928799; font-weight: 600; }
+  .fcell .v { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: #f4eef6; white-space: nowrap; }
+
+  /* ---------- right toolbar ---------- */
+  .rail { width: 86px; flex: 0 0 86px; padding-top: 74px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .tool { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10.3px; color: #a79caf; width: 64px; }
+  .tool .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+  .tool svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tool.on { color: #f3eeff; }
+  .tool.on .ico { background: rgba(109,94,252,.26); border: 1px solid rgba(150,136,255,.45); color: #c0b4ff; box-shadow: 0 6px 16px rgba(60,42,140,.35); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="titlebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2" fill="#fff" stroke="none"/><circle cx="19" cy="6" r="2.2" fill="#fff" stroke="none"/><circle cx="19" cy="18" r="2.2" fill="#fff" stroke="none"/><path d="M7 11l10-4.3M7 13l10 4.3"/></svg>
+      </div>
+      GunRoute
+    </div>
+    <div class="winctl">
+      <span><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></span>
+      <span><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></span>
+      <span class="close"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></span>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        Navegar...
+        <kbd>Ctrl F</kbd>
+      </div>
+
+      <div class="sec">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        Modos
+      </div>
+      <div class="cards">
+        <div class="card sel">
+          <div class="tile purple"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18"/></svg></div>
+          <div><div class="t">Mundial</div><div class="s">Anonimato máximo via Tor</div></div>
+        </div>
+        <div class="card">
+          <div class="tile green"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></div>
+          <div><div class="t">Portugal</div><div class="s">Proxy PT grátis, sem Tor</div></div>
+        </div>
+        <div class="card">
+          <div class="tile amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg></div>
+          <div><div class="t">Rotativo</div><div class="s">Proxy grátis mundial</div></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>
+        Cadeia
+      </div>
+      <div class="chain">
+        <div class="step"><span class="dot"></span><span class="nm">Proton VPN</span><span class="hint">ligação manual</span></div>
+        <div class="step"><span class="dot"></span><span class="nm">Tor</span><span class="hint">3 relays</span></div>
+        <div class="step"><span class="dot"></span><span class="nm">Destino</span><span class="hint">DNS remoto</span></div>
+      </div>
+
+      <div class="side-note">Mundial usa Tor (anonimato máximo). Portugal usa só proxy PT. O Rotativo muda o IP de saída com um proxy grátis mundial.</div>
+
+      <div class="side-bottom">
+        <div class="pool"><span>Proxies válidos</span><b>142</b></div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center">
+      <div class="map">
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+          <path d="{{WORLD_PATHS}}" fill="#4a3a54" fill-rule="evenodd"/>
+        </svg>
+        <div class="pin"><div class="halo"></div><div class="ring"></div><div class="ring r2"></div><div class="dot"></div></div>
+      </div>
+
+      <div class="content">
+        <div class="head">
+          <div class="bolt"><svg viewBox="0 0 24 24"><path d="M13.2 2L4.8 13.4h6L9.6 22l8.9-12.1h-6.2L13.2 2z"/></svg></div>
+          <div>
+            <h1>Proxy anónimo mundial</h1>
+            <div class="sub">
+              Seleção automática de saída
+              <span class="chip de">DE</span><span class="chip nl">NL</span><span class="chip fr">FR</span><span class="chip more">+7</span>
+            </div>
+          </div>
+        </div>
+        <div class="realip"><div class="k">O seu IP real</div><div class="v">85.240.12.34</div></div>
+
+        <div class="actions">
+          <div class="btn primary">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 6M20 5v6h-6"/></svg>
+            Novo IP
+          </div>
+          <div class="btn ghost">
+            <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M12 4v8M7.5 6.5a8 8 0 1010 0"/></svg>
+            Desligar
+          </div>
+        </div>
+        <div class="sess"><i></i> Ligado há 03:12 &nbsp;·&nbsp; saída na Alemanha &nbsp;·&nbsp; circuito renovado</div>
+      </div>
+
+      <div class="footer">
+        <div class="fstatus">
+          <div class="on"><i></i> Proteção ativa</div>
+          <div class="chain-txt">Proton VPN&nbsp; →&nbsp; Tor&nbsp; →&nbsp; Destino</div>
+        </div>
+        <div class="finfo">
+          <div class="fcell"><div class="k">O seu endereço IP</div><div class="v">185.220.101.42</div></div>
+          <div class="fcell"><div class="k">País</div><div class="v">Alemanha</div></div>
+          <div class="fcell"><div class="k">Fornecedor</div><div class="v">Tor</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT RAIL -->
+    <div class="rail">
+      <div class="tool on">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></svg></div>
+        Estado
+      </div>
+      <div class="tool">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        Kill switch
+      </div>
+      <div class="tool">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg></div>
+        Registo
+      </div>
+      <div class="tool">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        Estatísticas
+      </div>
+      <div class="tool">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></div>
+        Definições
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

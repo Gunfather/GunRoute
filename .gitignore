@@ -1,0 +1,33 @@
+# Build outputs
+build/
+dist/
+
+# Object files / intermediates
+*.o
+*.obj
+*.exe
+*.dll
+
+# Logs / local state
+*.log
+build_log.txt
+install_log.txt
+gunroute.log
+realip.txt
+sysproxy_backup.txt
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE / OS
+.vscode/
+.idea/
+*.user
+Thumbs.db
+.DS_Store
+
+# Tor expert bundle (downloaded at build time / staged)
+tor-expert/
+data/geoip
+data/geoip6
