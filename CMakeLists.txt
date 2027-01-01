@@ -48,6 +48,9 @@ if(APPLE)
   string(REPLACE "-lSDL2main" "" SDL2_LIBRARIES "${SDL2_LIBRARIES}")
 endif()
 
+# NanoVG (vendored)
+set(NANOVG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/nanovg")
+
 add_executable(GunRoute
   src/util.cpp
   src/socks.cpp
