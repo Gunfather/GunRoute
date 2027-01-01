@@ -42,7 +42,11 @@ if(NOT TARGET SDL2::SDL2main)
   endif()
 endif()
 
-set(NANOVG_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/nanovg)
+# Remove SDL2main from link list on macOS (Homebrew SDL2 has no SDL2main there)
+if(APPLE)
+  list(REMOVE_ITEM SDL2_LIBRARIES SDL2main)
+  string(REPLACE "-lSDL2main" "" SDL2_LIBRARIES "${SDL2_LIBRARIES}")
+endif()
 
 add_executable(GunRoute
   src/util.cpp
