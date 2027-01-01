@@ -9,16 +9,37 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(PkgConfig QUIET)
-
 # SDL2
+find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
   pkg_check_modules(SDL2 QUIET sdl2)
 endif()
+if(SDL2_FOUND AND (NOT DEFINED SDL2_INCLUDE_DIR OR "${SDL2_INCLUDE_DIR}" STREQUAL ""))
+  list(GET SDL2_INCLUDE_DIRS 0 SDL2_INCLUDE_DIR)
+endif()
 if(NOT SDL2_FOUND)
-  find_path(SDL2_INCLUDE_DIR SDL.h PATH_SUFFIXES SDL2)
-  find_library(SDL2_LIBRARY NAMES SDL2 SDL2-static)
-  find_library(SDL2_LIBRARY_MAIN NAMES SDL2main)
+  find_path(SDL2_INCLUDE_DIR SDL.h PATH_SUFFIXES SDL2
+    HINTS "${SDL2_DIR}/include" "D:/Master/tools/sdl2/SDL2-2.30.10/x86_64-w64-mingw32/include" "C:/msys64/mingw64/include" "/mingw64/include"
+    "${SDL2_DIR}" "D:/Master/tools/sdl2/SDL2-2.30.10/x86_64-w64-mingw32" "C:/msys64/mingw64" "/mingw64")
+  find_library(SDL2_LIBRARY NAMES SDL2 SDL2-static
+    HINTS "${SDL2_DIR}/lib" "D:/Master/tools/sdl2/SDL2-2.30.10/x86_64-w64-mingw32/lib" "C:/msys64/mingw64/lib" "/mingw64/lib")
+  find_library(SDL2_LIBRARY_MAIN NAMES SDL2main
+    HINTS "${SDL2_DIR}/lib" "D:/Master/tools/sdl2/SDL2-2.30.10/x86_64-w64-mingw32/lib" "C:/msys64/mingw64/lib" "/mingw64/lib")
+  if(SDL2_INCLUDE_DIR AND SDL2_LIBRARY)
+    set(SDL2_FOUND TRUE)
+    # find_path already returns the directory containing SDL.h (<prefix>/include/SDL2).
+    set(SDL2_INCLUDE_DIRS "${SDL2_INCLUDE_DIR}")
+    set(SDL2_LIBRARIES "${SDL2_LIBRARY}")
+  endif()
+endif()
+
+# Unified name for the SDL2main library (file path), if not already a target.
+if(NOT TARGET SDL2::SDL2main)
+  if(DEFINED SDL2MAIN_LIBRARY AND NOT "${SDL2MAIN_LIBRARY}" STREQUAL "")
+    set(SDL2_MAIN_LIB "${SDL2MAIN_LIBRARY}")
+  elseif(DEFINED SDL2_LIBRARY_MAIN AND NOT "${SDL2_LIBRARY_MAIN}" STREQUAL "")
+    set(SDL2_MAIN_LIB "${SDL2_LIBRARY_MAIN}")
+  endif()
 endif()
 
 set(NANOVG_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/nanovg)
@@ -54,11 +75,19 @@ if(WIN32)
   target_sources(GunRoute PRIVATE src/resources.rc)
   if(MINGW)
     target_link_options(GunRoute PRIVATE -mwindows -static-libgcc -static-libstdc++)
-    target_link_libraries(GunRoute PRIVATE
-      "-Wl,--whole-archive" ${SDL2_LIBRARY_MAIN} "-Wl,--no-whole-archive"
-      ${SDL2_LIBRARY}
-      opengl32 ws2_32 winhttp wininet shell32 shlwapi advapi32 iphlpapi ole32 user32
-    )
+    if(TARGET SDL2::SDL2main)
+      # SDL2::SDL2main already carries SDL2::SDL2 and WinMain handling.
+      target_link_libraries(GunRoute PRIVATE
+        ${SDL2_LIBRARIES}
+        opengl32 ws2_32 winhttp wininet shell32 shlwapi advapi32 iphlpapi ole32 user32
+      )
+    else()
+      target_link_libraries(GunRoute PRIVATE
+        "-Wl,--whole-archive" ${SDL2_MAIN_LIB} "-Wl,--no-whole-archive"
+        ${SDL2_LIBRARIES}
+        opengl32 ws2_32 winhttp wininet shell32 shlwapi advapi32 iphlpapi ole32 user32
+      )
+    endif()
   else()
     target_link_libraries(GunRoute PRIVATE
       ${SDL2_LIBRARIES} ${SDL2_LIBRARY}
