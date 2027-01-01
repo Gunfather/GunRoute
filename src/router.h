@@ -42,7 +42,7 @@ public:
     void SetRoute(const Route& r);
     Route route() const { return route_; }
 
-    bool Start(int httpPort, int socksPort, std::wstring* err);
+    bool Start(int httpPort, int socksPort, bool bindAll, std::wstring* err);
     void Stop();
     bool running() const { return running_.load(); }
 

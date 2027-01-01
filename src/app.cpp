@@ -76,6 +76,7 @@ void Config::Load() {
         else if (k == "rotationMinutes") { if (iv >= 1 && iv <= 1440) rotationMinutes = iv; }
         else if (k == "autostart") autostart = (iv != 0);
         else if (k == "systemProxy") systemProxy = (iv != 0);
+        else if (k == "bindAll") bindAll = (iv != 0);
     }
 }
 
@@ -95,8 +96,9 @@ void Config::Save() const {
              "torControlPort=%d\n"
              "rotationMinutes=%d\n"
              "autostart=%d\n"
-             "systemProxy=%d\n",
-             profile, lang, vpn, proxyMode, proxyManual.c_str(), httpPort, socksPort, torSocksPort, torControlPort, rotationMinutes, autostart ? 1 : 0, systemProxy ? 1 : 0);
+             "systemProxy=%d\n"
+             "bindAll=%d\n",
+             profile, lang, vpn, proxyMode, proxyManual.c_str(), httpPort, socksPort, torSocksPort, torControlPort, rotationMinutes, autostart ? 1 : 0, systemProxy ? 1 : 0, bindAll ? 1 : 0);
     WriteFileUtf8(App::ConfigPath(), buf);
 }
 
@@ -229,7 +231,7 @@ bool App::Init() {
     pool_.LoadCache();
 
     std::wstring err;
-    if (!router_.Start(cfg_.httpPort, cfg_.socksPort, &err)) {
+    if (!router_.Start(cfg_.httpPort, cfg_.socksPort, cfg_.bindAll, &err)) {
         Log("Router Start falhou: " + W2U(err));
         std::lock_guard<std::mutex> lk(stMx_);
         state_ = ST_ERROR;
@@ -420,10 +422,10 @@ void App::ApplyConfig(const Config& c) {
         { std::lock_guard<std::mutex> lk(stMx_); conn = (state_ == ST_CONNECTED); }
         ApplySystemProxy(conn && c.systemProxy);
     }
-    if (c.httpPort != old.httpPort || c.socksPort != old.socksPort) {
+    if (c.httpPort != old.httpPort || c.socksPort != old.socksPort || c.bindAll != old.bindAll) {
         router_.Stop();
         std::wstring err;
-        if (!router_.Start(c.httpPort, c.socksPort, &err)) {
+        if (!router_.Start(c.httpPort, c.socksPort, c.bindAll, &err)) {
             Log("Router restart falhou: " + W2U(err));
             tor_.Stop();
             std::lock_guard<std::mutex> lk(stMx_);
@@ -590,6 +592,7 @@ UiSnapshot App::Snapshot() const {
     s.rotationMinutes = c.rotationMinutes;
     s.autostart = c.autostart;
     s.systemProxy = c.systemProxy;
+    s.bindAll = c.bindAll;
     s.proxyCount = pool_.Count();
     s.proxyCountPT = pool_.CountPT();
     const RouterStats& st = router_.stats();

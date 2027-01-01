@@ -94,8 +94,10 @@ void Router::Unregister(socket_t s) {
     activeSocks_.erase(s);
 }
 
-bool Router::Start(int httpPort, int socksPort, std::wstring* err) {
+bool Router::Start(int httpPort, int socksPort, bool bindAll, std::wstring* err) {
     if (running_.load()) return true;
+    in_addr bindAddr{};
+    bindAddr.s_addr = bindAll ? htonl(INADDR_ANY) : htonl(INADDR_LOOPBACK);
     auto makeListen = [&](int port, socket_t* out) -> bool {
         socket_t s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
         if (s == SOCK_INVALID) return false;
@@ -103,7 +105,7 @@ bool Router::Start(int httpPort, int socksPort, std::wstring* err) {
         setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (const char*)&yes, sizeof(yes));
         sockaddr_in a{};
         a.sin_family = AF_INET;
-        a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        a.sin_addr = bindAddr;
         a.sin_port = htons((u_short)port);
         if (bind(s, (sockaddr*)&a, sizeof(a)) != 0) {
             SockClose(s);
@@ -128,7 +130,8 @@ bool Router::Start(int httpPort, int socksPort, std::wstring* err) {
     running_.store(true);
     httpThread_ = std::thread(&Router::AcceptLoop, this, httpListen_, true);
     socksThread_ = std::thread(&Router::AcceptLoop, this, socksListen_, false);
-    Log("Router: listeners ativos em 127.0.0.1:" + std::to_string(httpPort) + " (HTTP) e 127.0.0.1:" + std::to_string(socksPort) + " (SOCKS5)");
+    std::string host = bindAll ? "0.0.0.0" : "127.0.0.1";
+    Log("Router: listeners ativos em " + host + ":" + std::to_string(httpPort) + " (HTTP) e " + host + ":" + std::to_string(socksPort) + " (SOCKS5)");
     return true;
 }
 

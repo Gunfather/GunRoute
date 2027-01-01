@@ -25,6 +25,7 @@ struct Config {
     int rotationMinutes = 5;  // Rotativo
     bool autostart = false;
     bool systemProxy = true;  // configurar o proxy HTTP do sistema enquanto ligado
+    bool bindAll = false;     // escutar em 0.0.0.0 (acesso LAN/WSL2); por defeito loopback apenas
 
     void Load();
     void Save() const;
@@ -65,6 +66,7 @@ struct UiSnapshot {
     int rotationMinutes = 5;
     bool autostart = false;
     bool systemProxy = true;
+    bool bindAll = false;
     long long connectedAt = 0;
     uint64_t up = 0;
     uint64_t down = 0;

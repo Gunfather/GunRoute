@@ -30,7 +30,7 @@ enum {
     R_FIELD0 = 60, R_FIELD1, R_FIELD2, R_FIELD3, R_FIELD4,
     R_AUTOSTART = 65, R_VPN0, R_VPN1, R_VPN2,
     R_PROXY0, R_PROXY1, R_PROXY_FIELD,
-    R_LANG0, R_LANG1, R_LANG2, R_SYSPROXY
+    R_LANG0, R_LANG1, R_LANG2, R_SYSPROXY, R_BINDALL
 };
 enum {
     IC_GLOBE, IC_PIN, IC_SWAP, IC_LINK, IC_PULSE, IC_SHIELD, IC_DOC, IC_BARS,
@@ -580,6 +580,7 @@ void Ui::OpenPanel(int p) {
         fields_[4] = std::to_wstring(s.rotationMinutes);
         autostartEdit_ = s.autostart;
         sysProxyEdit_ = s.systemProxy;
+        bindAllEdit_ = s.bindAll;
         vpnEdit_ = s.vpn;
         proxyModeEdit_ = s.proxyMode;
         proxyManualEdit_ = s.proxyManual;
@@ -657,6 +658,7 @@ void Ui::SaveSettings() {
     c.rotationMinutes = v[4];
     c.autostart = autostartEdit_;
     c.systemProxy = sysProxyEdit_;
+    c.bindAll = bindAllEdit_;
     c.vpn = vpnEdit_;
     c.proxyMode = proxyModeEdit_;
     c.proxyManual = manual;
@@ -727,6 +729,9 @@ void Ui::OnClick(int id) {
         break;
     case R_SYSPROXY:
         sysProxyEdit_ = !sysProxyEdit_;
+        break;
+    case R_BINDALL:
+        bindAllEdit_ = !bindAllEdit_;
         break;
     case R_VPN0: vpnEdit_ = 0; break;
     case R_VPN1: vpnEdit_ = 1; break;
@@ -1613,6 +1618,21 @@ void Ui::DrawPanel(const UiSnapshot& s) {
             DrawWrap(vg, T(L"Ao ligar, o Windows passa a encaminhar os navegadores por esta app (127.0.0.1:porta). Desligar restaura a configuracao anterior.",
                            L"When on, Windows routes browsers through this app (127.0.0.1:port). Disconnecting restores the previous setting."),
                      px + 250, cy + 20, 340, 10.5f, 0, C(143, 131, 151), 3);
+        }
+        // bindAll (acesso LAN/WSL2)
+        {
+            float cy = py + 558;
+            FRect(vg, px + 250, cy - 9, 18, 18, 5, bindAllEdit_ ? C(109, 94, 252) : C(255, 255, 255, 14));
+            SRect(vg, px + 250, cy - 9, 18, 18, 5, bindAllEdit_ ? C(160, 148, 255, 220) : C(255, 255, 255, 46), 1.f);
+            if (bindAllEdit_) {
+                nvgBeginPath(vg); nvgMoveTo(vg, px + 254, cy); nvgLineTo(vg, px + 257.5f, cy + 3.5f); nvgLineTo(vg, px + 264.5f, cy - 4.f);
+                nvgStrokeColor(vg, C(255, 255, 255)); nvgStrokeWidth(vg, 1.8f); nvgLineCap(vg, NVG_ROUND); nvgStroke(vg);
+            }
+            Txt(vg, T(L"Acesso LAN/WSL2 (bind 0.0.0.0)", L"LAN/WSL2 access (bind 0.0.0.0)"), px + 276, cy, 12.5f, 0, C(201, 191, 210));
+            AddHit(R_BINDALL, px + 244, cy - 15, 340, 30);
+            DrawWrap(vg, T(L"AVISO: expoe o proxy na rede local. Usar apenas para WSL2/LAN. Por defeito: apenas loopback (127.0.0.1).",
+                           L"WARNING: exposes the proxy on the local network. Use only for WSL2/LAN. Default: loopback only (127.0.0.1)."),
+                     px + 250, cy + 18, 340, 10.5f, 0, C(255, 143, 160), 3);
         }
         if (!settingsMsg_.empty()) Txt(vg, settingsMsg_, px + 28, py + ph - 72, 11.5f, 0, C(255, 143, 160));
         // botoes

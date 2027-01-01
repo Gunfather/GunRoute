@@ -64,6 +64,7 @@ private:
     std::wstring fields_[5];
     bool autostartEdit_ = false;
     bool sysProxyEdit_ = true;
+    bool bindAllEdit_ = false;
     int vpnEdit_ = 0;
     int proxyModeEdit_ = 0;
     int langEdit_ = 0;
