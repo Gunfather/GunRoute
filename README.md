@@ -84,16 +84,6 @@ Settings let you pick your **VPN** (Proton VPN detected, another VPN, or none), 
 
 **Windows installer**: `GunRoute-Setup.exe` installs per-user in `%LOCALAPPDATA%\Programs\GunRoute`, no admin/UAC and nothing written to `HKLM`/`Program Files`. Because the binary is not code-signed (code-signing certificates are paid), SmartScreen may show "Windows protected your PC" -> **More info -> Run anyway**. That is expected for unsigned open-source builds.
 
-## Screenshots
-
-Capturas reais da aplicação (interface em PT, tema escuro):
-
-![Janela principal](docs/screenshots/main.png)
-![Definições](docs/screenshots/settings.png)
-![Modos](docs/screenshots/modes.png)
-
-> O menu de bandeja (tray) não está ilustrado; a app expõe Ligar/Desligar/Novo IP, seleção de modo, Definições, registo e Sair no ícone da bandeja do sistema.
-
 ## Estrutura
 
 - `src/` - codigo C++ (nucleo portatil + UI SDL2/NanoVG)
