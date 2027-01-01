@@ -86,23 +86,13 @@ Settings let you pick your **VPN** (Proton VPN detected, another VPN, or none), 
 
 ## Screenshots
 
-Capturas da aplicação (a adicionar em `docs/screenshots/`):
+Capturas reais da aplicação (interface em PT, tema escuro):
 
-| Vista | Ficheiro |
-|---|---|
-| Janela principal | `docs/screenshots/main.png` |
-| Definições | `docs/screenshots/settings.png` |
-| Modos | `docs/screenshots/modes.png` |
-| Bandeja | `docs/screenshots/tray.png` |
-
-Quando as imagens estiverem presentes, descomente as linhas abaixo no README:
-
-<!--
 ![Janela principal](docs/screenshots/main.png)
 ![Definições](docs/screenshots/settings.png)
 ![Modos](docs/screenshots/modes.png)
-![Bandeja](docs/screenshots/tray.png)
--->
+
+> O menu de bandeja (tray) não está ilustrado; a app expõe Ligar/Desligar/Novo IP, seleção de modo, Definições, registo e Sair no ícone da bandeja do sistema.
 
 ## Estrutura
 
